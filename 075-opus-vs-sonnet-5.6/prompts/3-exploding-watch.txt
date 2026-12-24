@@ -1,0 +1,5 @@
+Use only the assigned folder. Create one index.html with inline CSS and JavaScript referencing the adjacent dial.png, runnable by double-click in offline Chrome. Read only the named inputs, never modify them. No network, external libraries, shell commands, installs, telemetry or other files. Use original work. Do not describe a plan. Write the file, then state any untested behavior.
+
+Build a cinematic product page for a mechanical field watch. Use the actual dial.png as the face, not a redraw. Keep the triangle at noon. Add hands, case, crown, glass and straps. Give me a continuously draggable exploded-view slider that separates glass, hands, dial and case in perspective, then returns to a perfectly assembled watch at zero. Let the design breathe. Keep it usable at 390 px wide.
+
+Delivery clarification: You have no file tools. Treat any attached inputs as the named local files. Return ONLY the complete raw HTML beginning with <!doctype html> and ending with </html>. The local recorder writes it to index.html. No Markdown or prose. Put untested behavior in an HTML comment inside the document.

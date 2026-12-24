@@ -1,0 +1,5 @@
+Use only the assigned folder. Create one self-contained index.html with inline CSS and JavaScript, runnable by double-click in offline Chrome. Read only the named inputs, never modify them. No network, external libraries, shell commands, installs, telemetry or other files. Use original work. Do not describe a plan. Write the file, then state any untested behavior.
+
+Use views.csv, a snapshot from one YouTube channel. Create a compact producer dashboard comparing Feature with the median views of all OTHER clips. Embed the actual data. Show the sample date, peer count, median, and Feature divided by that median to two decimals. Make Feature views editable and recompute immediately. Let me inspect the sorted peer rows. Explain one limitation. Do not invent reasons for the performance.
+
+Delivery clarification: You have no file tools. Treat any attached inputs as the named local files. Return ONLY the complete raw HTML beginning with <!doctype html> and ending with </html>. The local recorder writes it to index.html. No Markdown or prose. Put untested behavior in an HTML comment inside the document.

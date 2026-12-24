@@ -1,0 +1,5 @@
+Use only the assigned folder. Create one self-contained index.html with inline CSS and JavaScript, runnable by double-click in offline Chrome. No network, external libraries, shell commands, installs, telemetry or other files. Use original work. Do not describe a plan. Write the file, then state any untested behavior.
+
+Build a big wave surfing game that runs in the browser. There is no game engine: write the waves, the spray and the physics yourself in code with raw WebGL. Third-person camera behind the surfer on a large breaking wave, under a bright sky with clouds and distant islands. Steer with A and D or the arrow keys, pump for speed with W, and jump with Space. Score speed, time on the wave and air tricks. The breaking lip wipes me out if it catches me, and R restarts. Make the water look as real as you can.
+
+Delivery clarification: You have no file tools. Treat any attached inputs as the named local files. Return ONLY the complete raw HTML beginning with <!doctype html> and ending with </html>. The local recorder writes it to index.html. No Markdown or prose. Put untested behavior in an HTML comment inside the document.

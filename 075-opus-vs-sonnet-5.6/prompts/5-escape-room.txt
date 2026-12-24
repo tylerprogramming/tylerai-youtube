@@ -1,0 +1,7 @@
+Use only the assigned folder. Create one self-contained index.html with inline CSS and JavaScript, runnable by double-click in offline Chrome. No network, external libraries, shell commands, installs, telemetry or other files. Use original work. Do not describe a plan. Write the file, then state any untested behavior.
+
+Build a playable first-person 3D escape room. I am locked in a video editing suite after midnight. It must be a real 3D space I walk around in, drawn with raw WebGL, with everything made in code. Walk with WASD or the arrow keys. Click to lock the mouse and look all the way around with it, and let me drag to look if the lock is unavailable. Click or press E to interact with whatever the crosshair is on. I must not walk through walls or furniture. Make it atmospheric, with lighting that feels like a late night edit.
+
+A film reel carries 4, a microphone 7 and a monitor 2. Hide those digits until I examine the objects. Give a visual clue in the room for the order reel, mic, monitor. Do not print the combination as a hint. Put a keypad by the door with wrong-answer feedback. The right code physically swings the door open, and walking through it wins. Include a full reset.
+
+Delivery clarification: You have no file tools. Treat any attached inputs as the named local files. Return ONLY the complete raw HTML beginning with <!doctype html> and ending with </html>. The local recorder writes it to index.html. No Markdown or prose. Put untested behavior in an HTML comment inside the document.

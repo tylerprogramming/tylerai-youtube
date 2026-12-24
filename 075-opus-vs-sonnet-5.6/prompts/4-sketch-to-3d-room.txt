@@ -1,0 +1,5 @@
+Use only the assigned folder. Create one self-contained index.html with inline CSS and JavaScript, runnable by double-click in offline Chrome. Read only the named inputs, never modify them. No network, external libraries, shell commands, installs, telemetry or other files. Use original work. Do not describe a plan. Write the file, then state any untested behavior.
+
+Read studio.png. Turn this flat floor plan into a furnished, cutaway 3D recording studio. Respect dimensions, orientation, openings, chair, desk and camera. Include orbit by dragging, a matching overhead view, and a button that switches to the depicted camera at seated eye height, looking in the direction of its arrow. Do not mirror it. Make it obvious I am seeing the same room.
+
+Delivery clarification: You have no file tools. Treat any attached inputs as the named local files. Return ONLY the complete raw HTML beginning with <!doctype html> and ending with </html>. The local recorder writes it to index.html. No Markdown or prose. Put untested behavior in an HTML comment inside the document.

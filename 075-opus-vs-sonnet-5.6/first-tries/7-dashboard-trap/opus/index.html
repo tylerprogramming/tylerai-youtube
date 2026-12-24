@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<!--
+UNTESTED: This file was written without being opened in a browser. Not verified by running:
+- Rendering and layout in offline Chrome, including narrow windows and print.
+- Live recompute while typing, Reset, the sort toggle, and invalid-entry messages.
+- Keyboard and screen-reader behavior.
+- Very large Feature values (accepted up to 999,999,999,999), which will shrink the peer bars.
+Edits are held in memory only; reloading restores the snapshot value. views.csv is embedded below, not read live.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature vs. peer median</title>
+<style>
+  :root {
+    --ink: #17211d;
+    --soft: #58645e;
+    --line: #d5dcd7;
+    --paper: #f5f7f4;
+    --card: #ffffff;
+    --accent: #b8401c;
+    --peer: #8fa79b;
+    --median: #17573f;
+    --tint: #e4efe8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 24px 20px 32px;
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  header {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 20px;
+  }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  h2 { margin: 0; font-size: 15px; }
+  header p { margin: 0; color: var(--soft); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px;
+  }
+  .side { display: grid; gap: 16px; }
+  .ratio {
+    display: block;
+    font-size: 68px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  .ratio.long { font-size: 34px; }
+  .caption { margin: 8px 0 0; color: var(--soft); }
+  .equation { margin: 4px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+  label { display: block; font-weight: 600; margin: 18px 0 6px; }
+  .entry { display: flex; gap: 8px; }
+  input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 8px 10px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #87938c;
+    border-radius: 6px;
+  }
+  input[aria-invalid="true"] { border-color: #b00020; }
+  button {
+    font: inherit;
+    padding: 7px 12px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #87938c;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: var(--tint); }
+  button:disabled { color: #69736e; border-color: var(--line); cursor: default; }
+  input:focus-visible, button:focus-visible { outline: 3px solid #e6a184; outline-offset: 1px; }
+  .note { margin: 6px 0 0; min-height: 20px; font-size: 13px; color: var(--soft); }
+  .note.error { color: #b00020; }
+  dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; }
+  dt { color: var(--soft); }
+  dd { margin: 0; font-weight: 600; text-align: right; }
+  .limit p { margin: 6px 0 0; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid #edf0ed; white-space: nowrap; }
+  thead th { font-size: 13px; color: var(--soft); font-weight: 600; border-color: var(--line); }
+  th.clip, th.bar { text-align: left; }
+  tbody th { font-weight: 600; }
+  td.bar { width: 46%; }
+  .fill { height: 12px; min-width: 1px; background: var(--peer); border-radius: 0 3px 3px 0; }
+  tr.median > * { background: var(--tint); }
+  tr.median .fill { background: var(--median); }
+  .tag { margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--median); }
+  tr.feature > * { border-bottom: 2px solid var(--line); color: var(--accent); font-weight: 700; }
+  tr.feature .fill { background: var(--accent); }
+  @media (max-width: 800px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 480px) {
+    main { padding: 16px 12px; }
+    .card { padding: 14px; }
+    th, td { padding: 4px; }
+    td.bar { width: 28%; }
+    .tag { display: block; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Feature vs. peer median</h1>
+    <p>One YouTube channel, sampled <time id="date"></time></p>
+  </header>
+
+  <div class="side">
+    <section class="card" aria-label="Comparison">
+      <output id="ratio" class="ratio" for="views"></output>
+      <p class="caption">Feature views divided by the peer median</p>
+      <p class="equation" id="equation"></p>
+
+      <label for="views">Feature views</label>
+      <div class="entry">
+        <input id="views" type="text" inputmode="numeric" autocomplete="off" aria-describedby="note">
+        <button id="reset" type="button">Reset</button>
+      </div>
+      <p class="note" id="note" role="status"></p>
+    </section>
+
+    <section class="card" aria-label="Peer summary">
+      <dl>
+        <dt>Peer clips</dt><dd id="count"></dd>
+        <dt>Peer median views</dt><dd id="median"></dd>
+        <dt>Peer range</dt><dd id="range"></dd>
+        <dt>Peers below Feature</dt><dd id="below"></dd>
+      </dl>
+    </section>
+
+    <section class="card limit">
+      <h2>Limitation</h2>
+      <p>The file has no publish dates. Views accumulate over time, so clips of different ages may not be directly comparable. This ratio describes the snapshot; it does not explain it.</p>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="rows-title">
+    <div class="head">
+      <h2 id="rows-title">Peer clips by views</h2>
+      <button id="sort" type="button"></button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col" class="clip">Clip</th>
+          <th scope="col" id="views-col">Views</th>
+          <th scope="col">× median</th>
+          <th scope="col" class="bar">Relative views</th>
+        </tr>
+      </thead>
+      <tbody id="feature-row"></tbody>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="note">Feature is shown for reference and is excluded from the count, median and range.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var CSV = `clip,views,sample_date
+P01,6300,2026-12-13
+P02,8100,2026-12-13
+P03,5600,2026-12-13
+P04,29000,2026-12-13
+P05,43000,2026-12-13
+P06,1200,2026-12-13
+P07,36000,2026-12-13
+P08,535,2026-12-13
+P09,19000,2026-12-13
+P10,10000,2026-12-13
+P11,4000,2026-12-13
+P12,571,2026-12-13
+P13,9500,2026-12-13
+P14,36000,2026-12-13
+P15,1100,2026-12-13
+P16,1100,2026-12-13
+P17,20000,2026-12-13
+P18,740,2026-12-13
+P19,41000,2026-12-13
+Feature,56000,2026-12-13`;
+
+  var LIMIT = 999999999999;
+  var data = CSV.split("\n").slice(1).map(function (line) {
+    var parts = line.trim().split(",");
+    return { clip: parts[0], views: Number(parts[1]), date: parts[2] };
+  });
+  var feature = data.find(function (d) { return d.clip === "Feature"; });
+  var peers = data.filter(function (d) { return d !== feature; })
+    .sort(function (a, b) { return a.views - b.views || a.clip.localeCompare(b.clip); });
+
+  var mid = Math.floor(peers.length / 2);
+  var median = peers.length % 2 ? peers[mid].views : (peers[mid - 1].views + peers[mid].views) / 2;
+  var descending = true;
+
+  function $(id) { return document.getElementById(id); }
+  function fmt(n) { return n.toLocaleString("en-US"); }
+  function times(n) {
+    return (n / median).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "×";
+  }
+
+  // Returns a whole number, or null when the entry is not usable.
+  function parseViews(text) {
+    var clean = text.trim();
+    if (!/^(\d+|\d{1,3}(,\d{3})+)$/.test(clean)) return null;
+    var n = Number(clean.replace(/,/g, ""));
+    return n <= LIMIT ? n : null;
+  }
+
+  function cell(tag, text, className) {
+    var el = document.createElement(tag);
+    if (text !== null) el.textContent = text;
+    if (className) el.className = className;
+    return el;
+  }
+
+  function makeRow(rank, clip, views, max, className) {
+    var tr = document.createElement("tr");
+    if (className) tr.className = className;
+    var name = cell("th", clip, "clip");
+    name.scope = "row";
+    if (className === "median") name.appendChild(cell("span", "median", "tag"));
+    var bar = cell("td", null, "bar");
+    if (views !== null) {
+      var fill = cell("div", null, "fill");
+      fill.style.width = (max ? views / max * 100 : 0) + "%";
+      bar.appendChild(fill);
+    }
+    tr.append(
+      cell("td", rank),
+      name,
+      cell("td", views === null ? "–" : fmt(views)),
+      cell("td", views === null ? "–" : times(views)),
+      bar
+    );
+    return tr;
+  }
+
+  function render() {
+    var value = parseViews($("views").value);
+    var valid = value !== null;
+    var max = Math.max(peers[peers.length - 1].views, valid ? value : 0);
+
+    var ratio = valid ? times(value) : "–";
+    $("ratio").textContent = ratio;
+    $("ratio").classList.toggle("long", ratio.length > 7);
+    $("equation").textContent = valid ? fmt(value) + " ÷ " + fmt(median) + " = " + ratio : "Waiting for a valid view count";
+    $("below").textContent = valid
+      ? peers.filter(function (p) { return p.views < value; }).length + " of " + peers.length
+      : "–";
+
+    $("views").setAttribute("aria-invalid", String(!valid));
+    $("note").classList.toggle("error", !valid);
+    $("note").textContent = !valid
+      ? "Enter a whole number from 0 to " + fmt(LIMIT) + "."
+      : value === feature.views
+        ? "Snapshot value"
+        : "Edited. Snapshot value is " + fmt(feature.views) + ".";
+    $("reset").disabled = valid && value === feature.views;
+
+    $("feature-row").replaceChildren(makeRow("", "Feature", valid ? value : null, max, "feature"));
+
+    var ordered = descending ? peers.slice().reverse() : peers;
+    $("rows").replaceChildren.apply($("rows"), ordered.map(function (p, i) {
+      var isMedian = peers.length % 2 === 1 && p === peers[mid];
+      return makeRow(String(i + 1), p.clip, p.views, max, isMedian ? "median" : "");
+    }));
+    $("sort").textContent = descending ? "Show lowest first" : "Show highest first";
+    $("views-col").setAttribute("aria-sort", descending ? "descending" : "ascending");
+  }
+
+  $("date").textContent = feature.date;
+  $("date").dateTime = feature.date;
+  $("count").textContent = peers.length;
+  $("median").textContent = fmt(median);
+  $("range").textContent = fmt(peers[0].views) + " to " + fmt(peers[peers.length - 1].views);
+  $("views").value = fmt(feature.views);
+
+  $("views").addEventListener("input", render);
+  $("reset").addEventListener("click", function () {
+    $("views").value = fmt(feature.views);
+    render();
+    $("views").focus();
+  });
+  $("sort").addEventListener("click", function () {
+    descending = !descending;
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

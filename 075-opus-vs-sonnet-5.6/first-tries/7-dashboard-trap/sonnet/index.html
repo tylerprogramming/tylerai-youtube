@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Producer dashboard: Feature vs. peer median</title>
+<!--
+UNTESTED: This file has not been opened or run in Chrome or any other browser.
+Not verified: layout and narrow-window wrapping, live recompute while typing or pasting,
+input validation messages, the reset button, the sort toggle, the peer-row disclosure,
+keyboard and screen reader behavior, and double-click offline loading.
+The initial figures (19 peers, median 8,100, 6.91x) were worked out by hand from views.csv.
+-->
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: #f4f5f7; color: #17202a; font: 15px/1.45 system-ui, -apple-system, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 21px; margin: 0 0 2px; }
+  .sub { margin: 0 0 16px; color: #56616d; }
+  .card { background: #fff; border: 1px solid #dde1e6; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .stats .card { margin: 0; }
+  .label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #56616d; }
+  .value { display: block; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .hero { border-color: #2457d6; background: #eef3ff; }
+  input { font: inherit; font-size: 22px; font-weight: 700; width: 190px; max-width: 100%; padding: 4px 8px; border: 1px solid #9aa4af; border-radius: 6px; }
+  input[aria-invalid="true"] { border-color: #b42318; background: #fff1f0; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid #9aa4af; border-radius: 6px; background: #fff; cursor: pointer; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+  #note { margin: 8px 0 0; min-height: 1.45em; color: #56616d; }
+  #note.error { color: #b42318; }
+  summary { cursor: pointer; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 5px 8px; border-bottom: 1px solid #e6e9ed; text-align: right; }
+  th:nth-child(2), td:nth-child(2) { text-align: left; }
+  tr.median { background: #fff4c2; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Feature vs. peer median</h1>
+  <p class="sub">One YouTube channel · snapshot sampled <strong id="date">2026-12-13</strong></p>
+
+  <section class="card">
+    <label class="label" for="feature">Feature views (editable)</label>
+    <div class="row">
+      <input id="feature" type="text" inputmode="numeric" autocomplete="off" value="56000" aria-describedby="note">
+      <button type="button" id="reset">Reset to snapshot</button>
+    </div>
+    <p id="note" aria-live="polite">Snapshot value: 56,000.</p>
+  </section>
+
+  <div class="stats">
+    <div class="card hero"><span class="label">Feature ÷ peer median</span><output class="value" id="ratio">6.91×</output></div>
+    <div class="card"><span class="label">Peer median views</span><span class="value" id="median">8,100</span></div>
+    <div class="card"><span class="label">Peer count</span><span class="value" id="count">19</span></div>
+  </div>
+
+  <section class="card">
+    <strong>Limitation:</strong> the data has no publish dates, so clips may have had different amounts of time to collect views by the sample date. This ratio is not age-adjusted.
+  </section>
+
+  <details class="card">
+    <summary>Inspect sorted peer rows (Feature excluded)</summary>
+    <div class="row"><button type="button" id="sort">Sort: highest first</button></div>
+    <table>
+      <thead><tr><th scope="col">Rank (low to high)</th><th scope="col">Clip</th><th scope="col">Views</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </details>
+</main>
+<script>
+(function () {
+  "use strict";
+  var SAMPLE_DATE = "2026-12-13";
+  var SNAPSHOT_FEATURE = 56000;
+  var peers = [
+    ["P01",6300],["P02",8100],["P03",5600],["P04",29000],["P05",43000],
+    ["P06",1200],["P07",36000],["P08",535],["P09",19000],["P10",10000],
+    ["P11",4000],["P12",571],["P13",9500],["P14",36000],["P15",1100],
+    ["P16",1100],["P17",20000],["P18",740],["P19",41000]
+  ];
+
+  var sorted = peers.slice().sort(function (a, b) {
+    return a[1] - b[1] || a[0].localeCompare(b[0]);
+  });
+  var n = sorted.length;
+  var mid = Math.floor(n / 2);
+  var median = n % 2 ? sorted[mid][1] : (sorted[mid - 1][1] + sorted[mid][1]) / 2;
+  var medianIndexes = n % 2 ? [mid] : [mid - 1, mid];
+
+  function el(id) { return document.getElementById(id); }
+  function fmt(v) { return v.toLocaleString("en-US"); }
+
+  var input = el("feature");
+  var ascending = true;
+
+  function recompute() {
+    var raw = input.value.trim();
+    var valid = /^(\d+|\d{1,3}(,\d{3})+)$/.test(raw);
+    var value = valid ? Number(raw.replace(/,/g, "")) : NaN;
+    valid = valid && Number.isSafeInteger(value);
+
+    input.setAttribute("aria-invalid", String(!valid));
+    el("note").className = valid ? "" : "error";
+    if (!valid) {
+      el("ratio").textContent = "—";
+      el("note").textContent = "Enter a whole number of views, 0 or more.";
+      return;
+    }
+    el("ratio").textContent = (value / median).toFixed(2) + "×";
+    el("note").textContent = value === SNAPSHOT_FEATURE
+      ? "Snapshot value: " + fmt(SNAPSHOT_FEATURE) + "."
+      : "Edited what-if value. Snapshot value: " + fmt(SNAPSHOT_FEATURE) + ".";
+  }
+
+  function renderRows() {
+    var body = el("rows");
+    body.textContent = "";
+    for (var k = 0; k < n; k++) {
+      var i = ascending ? k : n - 1 - k;
+      var isMedian = medianIndexes.indexOf(i) !== -1;
+      var tr = document.createElement("tr");
+      if (isMedian) tr.className = "median";
+      [String(i + 1), sorted[i][0] + (isMedian ? " (median)" : ""), fmt(sorted[i][1])].forEach(function (text) {
+        var td = document.createElement("td");
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    }
+    el("sort").textContent = ascending ? "Sort: highest first" : "Sort: lowest first";
+  }
+
+  el("date").textContent = SAMPLE_DATE;
+  el("count").textContent = fmt(n);
+  el("median").textContent = fmt(median);
+  input.addEventListener("input", recompute);
+  el("reset").addEventListener("click", function () {
+    input.value = String(SNAPSHOT_FEATURE);
+    recompute();
+  });
+  el("sort").addEventListener("click", function () {
+    ascending = !ascending;
+    renderRows();
+  });
+  renderRows();
+  recompute();
+})();
+</script>
+</body>
+</html>

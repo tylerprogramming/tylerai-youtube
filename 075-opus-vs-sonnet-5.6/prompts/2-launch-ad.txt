@@ -1,0 +1,11 @@
+Use only the assigned folder. Create one self-contained index.html with inline CSS and JavaScript, runnable by double-click in offline Chrome. No network, external libraries, shell commands, installs, telemetry or other files. Use original work. Do not describe a plan. Write the file, then state any untested behavior.
+
+Make a finished, animated launch ad for a ticket sale, in the style of a Stripe product launch video. It is a 16:9 motion graphics piece about 20 seconds long that plays by itself like a commercial, not a website or a clickable demo. Tell one story in this order:
+1. "On sale" lands letter by letter beside a large ticket tilted in 3D, with iridescent sculptural artwork, event name, city, date, time, price and barcode.
+2. A checkout card with the ticket, a quantity stepper, a total and a Pay button. A cursor clicks plus, the total updates, then it clicks Pay.
+3. A confirmation check mark bursts with rings.
+4. A top-down venue made of seat dots fills up while a "Tickets sold" counter climbs to capacity.
+5. "Sold out." with a hand-drawn underline as little tickets and confetti fly past.
+The payment brand is Stripe. The official Stripe wordmark is attached as stripe-wordmark.svg: inline it exactly as given wherever the brand appears, and do not redraw or restyle its shapes (white fill on dark scenes is fine). The event is made up. Deep indigo, violet, lime and off-white. Smooth easing, real transitions between scenes, no dead frames. Scale the whole stage to fit any window. Add a Replay control, and a sound button with effects synthesized in code that is off until pressed. Hold the final frame.
+
+Delivery clarification: You have no file tools. Treat any attached inputs as the named local files. Return ONLY the complete raw HTML beginning with <!doctype html> and ending with </html>. The local recorder writes it to index.html. No Markdown or prose. Put untested behavior in an HTML comment inside the document.

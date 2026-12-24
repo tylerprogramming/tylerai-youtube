@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The median, in 15 seconds</title>
+<!--
+UNTESTED: this file was written without being opened in a browser. Not verified:
+- Visual timing, smoothness and spacing in Chrome, at any window size.
+- Text widths when Helvetica Neue, Helvetica and Arial are all missing (a fallback font may be wider).
+- Replay by mouse and keyboard, and pausing/resuming when the tab is hidden.
+- Screen reader output.
+Known choice: the animation also plays when the system asks for reduced motion.
+-->
+<style>
+  :root { --accent: #e5340b; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700; color: #000; }
+  #frame { position: absolute; left: 50%; top: 50%; background: #fff; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+  #stage div { position: absolute; white-space: nowrap; }
+
+  #stage .num {
+    left: 0; top: 0; display: flex; font-size: 200px; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .num .extra { display: block; height: 200px; overflow: hidden; }
+  .num .extra span { display: inline-block; }
+
+  .head { left: 204px; top: 92px; font-size: 80px; line-height: 1.25; letter-spacing: -0.02em; }
+  .head .w { display: inline-block; overflow: hidden; vertical-align: top; margin-right: 0.25em; padding-right: 0.02em; }
+  .head .w span { display: inline-block; }
+  .accent { color: var(--accent); }
+
+  .mask { overflow: hidden; line-height: 1.3; }
+  .mask span { display: block; }
+  .bar { height: 8px; background: #000; }
+
+  #block { left: 705px; top: 345px; width: 190px; height: 270px; overflow: hidden; background: var(--accent); }
+  #block div { left: 0; top: 35px; width: 190px; text-align: center; color: #fff; font-size: 200px; line-height: 1; font-variant-numeric: tabular-nums; }
+
+  .ptr {
+    left: 0; top: 0; width: 64px; height: 48px; background: var(--accent);
+    clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 100%;
+  }
+
+  #replay {
+    position: absolute; right: 93px; top: 758px; height: 76px; padding: 0 36px;
+    font: inherit; font-size: 36px; color: #fff; background: #000; border: 0;
+    cursor: pointer; visibility: hidden;
+  }
+  #replay:hover { background: var(--accent); }
+  #replay:focus-visible { outline: 6px solid var(--accent); outline-offset: 6px; }
+</style>
+</head>
+<body>
+<main id="frame">
+  <div id="stage">
+    <div id="art" role="img" aria-label="The numbers 9, 2, 40, 7, 4 are sorted into 2, 4, 7, 9, 40. The middle one, 7, is the median. Changing 40 to 400 leaves two numbers on each side of 7, so the median is still 7."></div>
+    <button id="replay" type="button">Replay</button>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var DURATION = 15;
+  var SLOT = [260, 530, 800, 1070, 1340];
+  var MID = 480, TOP = 350, LOW = 700;
+
+  var frame = document.getElementById("frame");
+  var stage = document.getElementById("stage");
+  var art = document.getElementById("art");
+  var replay = document.getElementById("replay");
+
+  /* ---------- helpers ---------- */
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function prog(t, start, dur) { return clamp((t - start) / dur); }
+  function out(p) { return 1 - Math.pow(1 - p, 4); }
+  function inn(p) { return p * p * p; }
+  function io(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+  function soft(p) { return p * p * (3 - 2 * p); }
+  function bounce(p) {
+    var c = 1.7;
+    return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2);
+  }
+  function mix(a, b, p) { return a + (b - a) * p; }
+  function add(cls, parent) {
+    var d = document.createElement("div");
+    if (cls) d.className = cls;
+    (parent || art).appendChild(d);
+    return d;
+  }
+
+  /* ---------- headlines ---------- */
+  var heads = [
+    [0.1, 2.1, "Find the *median of five numbers"],
+    [2.1, 5.9, "First, sort smallest to largest"],
+    [5.9, 7.7, "Count in from both ends"],
+    [7.7, 9.7, "The middle one is the *median"],
+    [9.7, 11.6, "Now change 40 to 400"],
+    [11.6, 13.0, "Count in again"],
+    [13.0, 99, "The median is still *7"]
+  ].map(function (h) {
+    var el = add("head");
+    var words = h[2].split(" ").map(function (word) {
+      var w = document.createElement("span");
+      var s = document.createElement("span");
+      w.className = "w";
+      if (word.charAt(0) === "*") { s.className = "accent"; word = word.slice(1); }
+      s.textContent = word;
+      w.appendChild(s);
+      el.appendChild(w);
+      return s;
+    });
+    return { a: h[0], b: h[1], el: el, words: words };
+  });
+
+  /* ---------- numbers, in the given order ---------- */
+  var nums = [
+    { v: "9", from: 0, to: 3 },
+    { v: "2", from: 1, to: 0 },
+    { v: "40", from: 2, to: 4 },
+    { v: "7", from: 3, to: 2 },
+    { v: "4", from: 4, to: 1 }
+  ];
+  nums.forEach(function (n) {
+    n.el = add("num");
+    var s = document.createElement("span");
+    s.textContent = n.v;
+    n.el.appendChild(s);
+    n.start = 2.45 + n.to * 0.55;   /* smallest leaves first */
+  });
+
+  /* the extra zero that turns 40 into 400 */
+  var extra = document.createElement("span");
+  extra.className = "extra";
+  var zero = document.createElement("span");
+  zero.textContent = "0";
+  extra.appendChild(zero);
+  nums[2].el.appendChild(extra);
+  var DIGIT = zero.getBoundingClientRect().width || 111;
+
+  /* ---------- sorted-row slots ---------- */
+  var ticks = SLOT.map(function (x) {
+    var b = add("bar");
+    b.style.top = (LOW + 96) + "px";
+    return { el: b, x: x };
+  });
+
+  function label(text, x, top, size, align, accent) {
+    var m = add("mask" + (accent ? " accent" : ""));
+    m.style.top = top + "px";
+    m.style.fontSize = size + "px";
+    m.style.left = x + "px";
+    if (align === "center") m.style.transform = "translateX(-50%)";
+    var s = document.createElement("span");
+    s.textContent = text;
+    m.appendChild(s);
+    return { box: m, inner: s };
+  }
+  function reveal(l, t, a, b) {
+    var y = 105 * (1 - out(prog(t, a, 0.45)));
+    if (b) y -= 105 * inn(prog(t, b, 0.25));
+    l.inner.style.transform = "translateY(" + y + "%)";
+    l.box.style.visibility = Math.abs(y) >= 104.9 ? "hidden" : "visible";
+  }
+
+  var smallest = label("smallest", SLOT[0], LOW + 112, 40, "center");
+  var largest = label("largest", SLOT[4], LOW + 112, 40, "center");
+
+  /* ---------- median marker ---------- */
+  var block = add();
+  block.id = "block";
+  var seven = add("", block);
+  seven.textContent = "7";
+
+  var ptrL = add("ptr"), ptrR = add("ptr");
+  var barL = add("bar"), barR = add("bar");
+  barL.style.top = barR.style.top = "607px";
+
+  var below = label("2 smaller", 395, 632, 52, "center");
+  var above = label("2 larger", 1205, 632, 52, "center");
+  var medianLabel = label("median", 800, 632, 52, "center", true);
+  var closing = label("400 is far bigger, but still on the same side of 7.", 204, 770, 40, "left");
+
+  /* ---------- drawing ---------- */
+  function drawHeads(t) {
+    heads.forEach(function (h) {
+      var on = t >= h.a && t < h.b;
+      h.el.style.visibility = on ? "visible" : "hidden";
+      if (!on) return;
+      h.words.forEach(function (w, i) {
+        var y = 105 * (1 - out(prog(t, h.a + i * 0.06, 0.5)));
+        y -= 105 * inn(prog(t, h.b - 0.25, 0.25));
+        w.style.transform = "translateY(" + y + "%)";
+      });
+    });
+  }
+
+  function drawNumbers(t) {
+    var lift = io(prog(t, 1.95, 0.5));
+    var settle = io(prog(t, 5.6, 0.6));
+    nums.forEach(function (n) {
+      var p = prog(t, n.start, 0.85);
+      /* down to a clear lane, across, then down into the slot */
+      var x = mix(SLOT[n.from], SLOT[n.to], soft(prog(p, 0.2, 0.6)));
+      var drop = 0.5 * soft(prog(p, 0, 0.35)) + 0.5 * soft(prog(p, 0.65, 0.35));
+      var y = mix(mix(MID, TOP, lift), LOW, drop);
+      y = mix(y, MID, settle);
+      /* opening ripple: read the list left to right */
+      y -= 34 * Math.sin(Math.PI * prog(t, 0.45 + n.from * 0.2, 0.36));
+      n.el.style.transform = "translate(" + x + "px," + y + "px) translate(-50%,-50%)";
+    });
+
+    var open = io(prog(t, 10.4, 0.35));
+    var fall = prog(t, 10.55, 0.5);
+    extra.style.width = (DIGIT * open) + "px";
+    zero.style.transform = "translateY(" + (-105 * (1 - bounce(fall))) + "%)";
+    extra.style.visibility = open > 0 ? "visible" : "hidden";
+    return open;
+  }
+
+  function drawTicks(t) {
+    ticks.forEach(function (k, i) {
+      var w = 170 * out(prog(t, 2.15 + i * 0.05, 0.4)) * (1 - io(prog(t, 5.45, 0.3)));
+      k.el.style.left = (k.x - w / 2) + "px";
+      k.el.style.width = w + "px";
+    });
+    reveal(smallest, t, 2.4, 5.4);
+    reveal(largest, t, 2.4, 5.4);
+  }
+
+  function drawPointers(t) {
+    var T = t < 9 ? 6.3 : 11.7;
+    var hop1 = prog(t, T + 0.5, 0.3), hop2 = prog(t, T + 1.0, 0.3);
+    var steps = soft(hop1) + soft(hop2);
+    var arc = 40 * (Math.sin(Math.PI * hop1) + Math.sin(Math.PI * hop2));
+    var s = Math.max(0, bounce(prog(t, T, 0.35))) * (1 - inn(prog(t, T + 1.3, 0.18)));
+    if (t < T) s = 0;
+    [[ptrL, SLOT[0] + 270 * steps], [ptrR, SLOT[4] - 270 * steps]].forEach(function (q) {
+      q[0].style.visibility = s > 0.001 ? "visible" : "hidden";
+      q[0].style.transform =
+        "translate(" + (q[1] - 32) + "px," + (340 - 48 - arc) + "px) scale(" + s + ")";
+    });
+  }
+
+  function drawMarker(t, open) {
+    var g = out(prog(t, 7.6, 0.5));
+    block.style.visibility = g > 0 ? "visible" : "hidden";
+    block.style.height = (270 * g) + "px";
+    var pulse = 1 + 0.14 * Math.sin(Math.PI * prog(t, 13.0, 0.5));
+    block.style.transform = "scale(" + pulse + ")";
+    reveal(medianLabel, t, 7.9);
+
+    var b = io(prog(t, 8.3, 0.5));
+    var half = DIGIT / 2;
+    var l0 = SLOT[0] - half, l1 = SLOT[1] + half;
+    var r0 = SLOT[3] - half, r1 = SLOT[4] + DIGIT + half * open;
+    /* both bars grow outward from the middle */
+    barL.style.left = (l1 - (l1 - l0) * b) + "px";
+    barL.style.width = ((l1 - l0) * b) + "px";
+    barR.style.left = r0 + "px";
+    barR.style.width = ((r1 - r0) * b) + "px";
+    above.box.style.left = ((r0 + r1) / 2) + "px";
+    reveal(below, t, 8.5);
+    reveal(above, t, 8.5);
+    reveal(closing, t, 13.5);
+  }
+
+  function render(t) {
+    drawHeads(t);
+    var open = drawNumbers(t);
+    drawTicks(t);
+    drawPointers(t);
+    drawMarker(t, open);
+  }
+
+  /* ---------- playback: once, then hold ---------- */
+  var time = 0, last = null, raf = 0;
+
+  function tick(now) {
+    if (last !== null) time += Math.min((now - last) / 1000, 0.25);
+    last = now;
+    if (time >= DURATION) {
+      time = DURATION;
+      render(time);
+      replay.style.visibility = "visible";
+      return;
+    }
+    render(time);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function play() {
+    cancelAnimationFrame(raf);
+    time = 0;
+    last = null;
+    replay.style.visibility = "hidden";
+    render(0);
+    raf = requestAnimationFrame(tick);
+  }
+
+  /* ---------- 16:9 fit ---------- */
+  function fit() {
+    var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    frame.style.width = (1600 * s) + "px";
+    frame.style.height = (900 * s) + "px";
+    frame.style.transform = "translate(-50%,-50%)";
+    stage.style.transform = "scale(" + s + ")";
+  }
+
+  window.addEventListener("resize", fit);
+  replay.addEventListener("click", play);
+  fit();
+  play();
+})();
+</script>
+</body>
+</html>

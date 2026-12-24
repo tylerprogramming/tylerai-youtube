@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Samurai cat, 8 frames</title>
+<style>html,body{margin:0;height:100%;background:#040404;color:#FBFBFB;font:600 22px Inter,system-ui,sans-serif;overflow:hidden}
+#sky{position:absolute;inset:0;background:linear-gradient(#10131c,#1d2433 70%,#2a2f3a 70%,#14161c)}
+#cat{position:absolute;bottom:26%;left:8%;width:360px;height:360px;background:url(run.png) 0 0/auto 100% no-repeat;image-rendering:auto}
+#hud{position:absolute;left:32px;top:24px;opacity:.85}#hud b{color:#FCF506}</style>
+<div id="sky"></div><div id="cat"></div>
+<div id="hud">Sprite sheet from one prompt. <b>Hold the right arrow</b> to run, left arrow to run back. Frame <span id="f">1</span> of 8.</div>
+<script>
+const cat=document.getElementById('cat'),f=document.getElementById('f'),W=360;let x=innerWidth*.08,i=0,dir=0,t=0;
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')dir=1;if(e.key==='ArrowLeft')dir=-1});
+addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))dir=0});
+function tick(ts){if(dir&&ts-t>80){t=ts;i=(i+1)%8;x+=dir*26;if(x>innerWidth)x=-W;if(x<-W)x=innerWidth;
+cat.style.backgroundPosition=(-i*W)+'px 0';cat.style.left=x+'px';cat.style.transform=dir<0?'scaleX(-1)':'';f.textContent=i+1}
+requestAnimationFrame(tick)}requestAnimationFrame(tick);
+</script>

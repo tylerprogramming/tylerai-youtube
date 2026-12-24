@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The median, in 15 seconds</title>
+<!--
+Untested: this file has not been run or viewed in any browser. Offline double-click launch in Chrome,
+the 15-second timing, text fit with local fonts, number paths during sorting, scaling at different
+window sizes, background-tab behavior and the Replay button (mouse and keyboard) are all unverified.
+-->
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage {
+    position: relative;
+    width: min(100vw, 177.7778vh);
+    height: min(56.25vw, 100vh);
+    background: #fff;
+    container-type: size;
+  }
+  svg { display: block; width: 100%; height: 100%; font-family: "Helvetica Neue", Arial, sans-serif; }
+  text { text-anchor: middle; dominant-baseline: central; fill: #000; font-variant-numeric: tabular-nums; }
+  #replay {
+    position: absolute;
+    right: 2.5cqw;
+    bottom: 3cqh;
+    padding: .7em 1.4em;
+    font: bold 1.5cqw "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #000;
+    border: .2cqw solid #000;
+    cursor: pointer;
+  }
+  #replay:hover, #replay:focus-visible { background: #e8380d; border-color: #e8380d; outline: none; }
+  #replay[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <svg id="art" viewBox="0 0 1600 900" role="img" aria-label="Animation: the numbers 9, 2, 40, 7, 4 are sorted to 2, 4, 7, 9, 40. The median is the middle value, 7. When 40 changes to 400, the median is still 7."></svg>
+  <button id="replay" type="button" hidden>&#8635; Replay</button>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  var NS = "http://www.w3.org/2000/svg";
+  var BLACK = "#000", WHITE = "#fff", ACCENT = "#e8380d";
+  var DURATION = 15;
+  var SLOTS = [240, 520, 800, 1080, 1360];
+  var ROW = 450;
+  var art = document.getElementById("art");
+  var replay = document.getElementById("replay");
+
+  function make(tag, attrs, content) {
+    var node = document.createElementNS(NS, tag);
+    for (var key in attrs) node.setAttribute(key, attrs[key]);
+    if (content !== undefined) node.textContent = content;
+    art.appendChild(node);
+    return node;
+  }
+
+  function label(content, x, y, size, weight) {
+    return make("text", { x: x, y: y, "font-size": size, "font-weight": weight || 700 }, content);
+  }
+
+  function clamp(v) { return Math.max(0, Math.min(1, v)); }
+  function progress(t, start, end) { return clamp((t - start) / (end - start)); }
+  function ease(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+  function show(node, opacity) { node.setAttribute("opacity", opacity); }
+
+  function during(t, start, end) {
+    var fadeIn = start <= 0 ? 1 : progress(t, start, start + 0.3);
+    var fadeOut = end >= DURATION ? 1 : 1 - progress(t, end - 0.25, end);
+    return Math.min(fadeIn, fadeOut);
+  }
+
+  var headlines = [
+    [0, 2.4, "Five numbers. Which is the median?"],
+    [2.4, 5.4, "First, sort them: smallest to largest."],
+    [5.4, 8.7, "Then find the one in the middle."],
+    [8.7, 12.1, "What if 40 becomes 400?"],
+    [12.1, DURATION, "The median is still 7."]
+  ].map(function (h) {
+    return { start: h[0], end: h[1], node: label(h[2], 800, 130, 70, 800) };
+  });
+
+  var orderNote = label("ORIGINAL ORDER", 800, 230, 30);
+  var sortedNote = label("SORTED ORDER", 800, 230, 30);
+
+  var disc = make("circle", { cx: SLOTS[2], cy: ROW, r: 116, fill: ACCENT });
+
+  // Rightward moves arc above the row, leftward moves arc below it.
+  var numbers = [
+    { value: 9,  from: 0, to: 3, arc: -230 },
+    { value: 2,  from: 1, to: 0, arc: 110 },
+    { value: 40, from: 2, to: 4, arc: -100 },
+    { value: 7,  from: 3, to: 2, arc: 110 },
+    { value: 4,  from: 4, to: 1, arc: 250 }
+  ];
+  numbers.forEach(function (n) {
+    n.node = label(String(n.value), SLOTS[n.from], ROW, 140, 900);
+  });
+
+  function bracket(x1, x2, content) {
+    var line = make("path", {
+      d: "M" + x1 + " 565 v25 H" + x2 + " v-25",
+      fill: "none", stroke: BLACK, "stroke-width": 6
+    });
+    return { line: line, text: label(content, (x1 + x2) / 2, 635, 40) };
+  }
+  var below = bracket(165, 595, "2 values below");
+  var above = bracket(1005, 1485, "2 values above");
+
+  var medianTag = label("MEDIAN", 800, 620, 46, 900);
+  medianTag.style.fill = ACCENT;
+
+  var changeNote = label("40 \u2192 400", 1360, 320, 46, 900);
+  changeNote.style.fill = ACCENT;
+
+  var takeaway1 = label("40 \u2192 400.  Median: 7 \u2192 7.", 800, 735, 58, 900);
+  var takeaway2 = label("It\u2019s the middle position that counts, not how far away the biggest number is.", 800, 805, 34, 500);
+
+  var track = make("rect", { x: 0, y: 890, height: 10, width: 0, fill: ACCENT });
+
+  function render(t) {
+    headlines.forEach(function (h) { show(h.node, during(t, h.start, h.end)); });
+    show(orderNote, 1 - progress(t, 2.5, 2.9));
+    show(sortedNote, progress(t, 4.9, 5.3));
+
+    var move = ease(progress(t, 2.8, 5.0));
+    var grow = ease(progress(t, 9.4, 11.2));
+    var mark = ease(progress(t, 6.9, 7.4));
+
+    numbers.forEach(function (n) {
+      var x = SLOTS[n.from] + (SLOTS[n.to] - SLOTS[n.from]) * move;
+      var y = ROW + n.arc * Math.sin(Math.PI * move);
+      var size = 140;
+      var fill = BLACK;
+
+      if (n.value === 40) {
+        n.node.textContent = String(Math.round(40 + 360 * grow));
+        if (t >= 9.1) fill = ACCENT;
+        size += 22 * Math.sin(Math.PI * progress(t, 9.1, 11.5));
+      }
+      if (n.value === 7 && mark > 0.45) fill = WHITE;
+      if (n.value === 7) size += 18 * Math.sin(Math.PI * progress(t, 12.2, 13.0));
+
+      n.node.setAttribute("x", x);
+      n.node.setAttribute("y", y);
+      n.node.setAttribute("font-size", size);
+      n.node.style.fill = fill;
+    });
+
+    disc.setAttribute("r", 116 * mark + 14 * Math.sin(Math.PI * progress(t, 12.2, 13.0)));
+    show(disc, mark > 0 ? 1 : 0);
+    show(medianTag, progress(t, 7.2, 7.6));
+
+    var left = progress(t, 5.8, 6.2);
+    var right = progress(t, 6.3, 6.7);
+    show(below.line, left);
+    show(below.text, left);
+    show(above.line, right);
+    show(above.text, right);
+
+    show(changeNote, progress(t, 9.1, 9.5));
+    show(takeaway1, progress(t, 12.4, 12.9));
+    show(takeaway2, progress(t, 13.0, 13.5));
+
+    track.setAttribute("width", 1600 * clamp(t / DURATION));
+    show(track, t < DURATION ? 1 : 0);
+  }
+
+  var startTime = null;
+  var frameId = 0;
+
+  function tick(now) {
+    if (startTime === null) startTime = now;
+    var t = Math.min(DURATION, (now - startTime) / 1000);
+    render(t);
+    if (t < DURATION) {
+      frameId = requestAnimationFrame(tick);
+    } else {
+      replay.hidden = false;
+    }
+  }
+
+  function play() {
+    cancelAnimationFrame(frameId);
+    startTime = null;
+    replay.hidden = true;
+    render(0);
+    frameId = requestAnimationFrame(tick);
+  }
+
+  replay.addEventListener("click", play);
+  play();
+})();
+</script>
+</body>
+</html>

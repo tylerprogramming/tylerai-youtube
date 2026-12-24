@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>First Light · Dolomites</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#252e32;--cream:#fff8e9;--gap:clamp(20px,4.3vw,94px);--rust:#ec8450;--mono:'SFMono-Regular',Menlo,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:#162127;color:var(--ink);font:16px 'Helvetica Neue',Arial,sans-serif}body{overscroll-behavior:none}main{height:315vh;height:315svh}#stage{position:sticky;top:0;width:100%;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;background:#efe2d4}
+img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}.plate{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--ox,76%) var(--oy,52%);transform-origin:65% 66%;will-change:transform}.plate:first-child{background:#dfd6cc}#poster{z-index:3}#stage[data-view=layers] #poster{visibility:hidden}#stage[data-view=original] .plane{visibility:hidden}
+h1{position:absolute;top:0;left:0;font-family:'Bodoni 72','Times New Roman',serif;font-weight:400;white-space:nowrap;letter-spacing:-.025em;word-spacing:.06em;font-size:min(10.5vw,18vh);line-height:1;margin:0;opacity:0;user-select:text;will-change:transform,opacity}h1::selection{color:white;background:#98492a}
+#stage:after{content:'';position:absolute;z-index:4;pointer-events:none;inset:auto 0 0;height:clamp(100px,25vh,285px);background:linear-gradient(transparent,rgba(5,14,18,.68))}
+header,footer{position:absolute;z-index:6;left:var(--gap);right:var(--gap);display:flex;justify-content:space-between;align-items:center;gap:12px}header{top:max(env(safe-area-inset-top),3.9vh)}.mark,button,.hint,.line,summary{display:flex;align-items:center;gap:10px}.mark,.hint,.line,figcaption{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase}.mark svg{width:37px;height:30px}.mark span{display:block}.line{font-weight:400;letter-spacing:.08em}.light{display:inline-block;background:var(--rust);border-radius:50%;width:7px;height:7px}button{font:500 14px 'Helvetica Neue',Arial,sans-serif;min-height:44px;cursor:pointer;background:transparent;color:inherit;border:none;padding:0 13px;justify-content:center}button:hover{background:#ffffff35}button:focus-visible{outline:3px solid #fba968;outline-offset:4px;box-shadow:0 0 0 2px #162127}button:disabled{opacity:.5;cursor:default}.bar,.pair{display:flex;align-items:center;gap:8px}.pair{border-radius:30px;background:#fff8e5e0;border:1px solid #463c3229;gap:0;padding:3px}.pair button{border-radius:26px;min-width:78px}.pair button[aria-pressed=true]{background:#263238;color:var(--cream)}.bar>button{border-radius:24px;color:var(--ink);background:#fff8e5ed}footer{bottom:max(4.5vh,env(safe-area-inset-bottom));color:var(--cream)}footer button{border-radius:28px;border:1px solid #fff9;padding:0 19px;background:#14202788}footer svg{flex:none}.hint{column-gap:15px}.hint span:first-child{display:grid;place-items:center;border:1px solid #fff8;width:36px;height:36px;border-radius:50%}.hint p{margin:0}.track{position:absolute;z-index:5;bottom:0;left:0;width:100%;height:3px;background:#fff2}.track i{background:#ffc291;display:block;height:100%;transform-origin:left;transform:scaleX(0)}
+#caption{position:absolute;left:var(--gap);bottom:19%;margin:0;z-index:5;max-width:19em;color:var(--cream);font:italic clamp(22px,2.3vw,46px)/1.16 Georgia,serif;text-shadow:0 2px 12px #121b20;opacity:0;pointer-events:none}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+dialog{background:#101d23;color:var(--cream);border:none;width:min(1100px,95vw);padding:clamp(14px,2.5vw,36px);max-height:93dvh;overscroll-behavior:contain}dialog::backdrop{background:#0c1419d6}.heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}h2{font:normal clamp(24px,3vw,48px) Georgia,serif;letter-spacing:-.04em;margin:0}dialog button{border:1px solid #fff7;border-radius:26px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px}figure{margin:0}figure img{width:100%;height:auto;aspect-ratio:16/9;background:#d0c4b5}figcaption{margin-top:9px;font-weight:400;letter-spacing:.06em;line-height:1.5}figcaption b{color:#ffaf78;margin-right:8px}
+@media(max-aspect-ratio:1/1){main{height:263svh}h1{font-size:10.6vw}#caption{display:none}.mark span{display:none}.mark svg{width:30px}#caption{font-size:clamp(19px,4.9vw,31px);bottom:17%;max-width:75vw}.hint{letter-spacing:.09em;font-size:10px;gap:8px}.bar{gap:5px}.pair button{min-width:0;padding:0 12px}.bar>button{padding:0 12px}.tiles{grid-template-columns:1fr}header{top:max(15px,env(safe-area-inset-top))}footer{bottom:max(24px,env(safe-area-inset-bottom))}}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio: 13/10){h1{font-size:9vw}} @media(max-width:380px){.mark{display:none}header,.bar{width:calc(100% - 2 * var(--gap));justify-content:space-between}.bar{width:100%}footer button{padding:0 13px}.hint span:first-child{display:none}}
+@media(max-height:480px){header{top:9px}footer{bottom:12px}.mark span{display:none}#caption{display:none}h1{font-size:min(9vw,14vh)}}
+@media(prefers-reduced-motion:reduce){main{height:100dvh}.track{display:none}.plate,h1{will-change:auto}}
+</style></head><body>
+<main data-sc-act="pin"><section id="stage" aria-label="First Light, a trail at dawn in the Dolomites" data-view="original">
+<img class="plane plate" src="assets/planes0.jpg" alt="">
+<h1>FIRST LIGHT</h1>
+<img class="plane plate" src="assets/planes1.png" alt=""><img class="plane plate" src="assets/planes2.png" alt=""><img class="plane plate" src="assets/planes3.png" alt="">
+<img class="plate" id="poster" src="assets/ridge0.jpg" alt="An orange-jacketed hiker on a ledge above a pine valley at sunrise.">
+<header><div class="mark"><svg aria-hidden="true" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 27 13 10l7 10L30 4l13 23H1Zm14 0 5-7m4-6 6 5 5-6"/><circle cx="6" cy="6" r="3.3" fill="#cf622c" stroke="none"/></svg><span>Dolomites</span></div>
+<div class="bar"><div class="pair" role="group" aria-label="Compare at trailhead"><button id="original" aria-pressed="true" title="Return to the original at the start">Original</button><button id="layers" aria-pressed="false" title="Return to the four-layer stack at the start">Layers</button></div><button id="inspect" aria-haspopup="dialog"><svg width="17" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="m1 5 8-4 8 4-8 4zM1 9l8 4 8-4M1 13l8 4 8-4"/></svg>Four layers</button></div></header>
+<p id="caption">The ridge catches the sun.<br>The valley is still in shadow.</p>
+<footer><div class="hint"><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v15m-6-6 6 6 6-6"/></svg></span><p id="hint">Scroll the ridge</p></div><button id="replay"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8H1V2M1.5 8A8 8 0 1 1 3 15"/></svg>Replay</button></footer>
+<div class="track"><i></i></div><div id="message" class="sr" role="status"></div>
+</section></main>
+<dialog id="sheet" aria-labelledby="label"><div class="heading"><h2 id="label">Four layers</h2><button id="close">Close ✕</button></div><div class="tiles">
+<figure><img src="assets/planes0.jpg" alt="Mountain silhouettes in apricot light"><figcaption><b>01</b>Sky &amp; distant ridges</figcaption></figure>
+<figure><img src="assets/planes1.png" alt="Sunlit rock face"><figcaption><b>02</b>Limestone peak</figcaption></figure>
+<figure><img src="assets/planes2.png" alt="Pines on the lower slopes"><figcaption><b>03</b>Forest</figcaption></figure>
+<figure><img src="assets/planes3.png" alt="Hiker and cliff on one plane"><figcaption><b>04</b>Hiker &amp; ledge</figcaption></figure>
+</div></dialog>
+<script>
+// Local scroll-craft pin and dwell math. No external runtime, fonts or network.
+  var clamp = function (x, a, b) { return x < a ? a : x > b ? b : x; };
+  var clamp01 = function (x) { return clamp(x, 0, 1); };
+  var smooth = function (x) { x = clamp01(x); return x * x * (3 - 2 * x); };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
+
+  // Monotone dwell remap. Settles the camera mid-act (where the copy peaks) and
+  // moves quicker at the edges. f(0)=0 and f(1)=1 always, so seam frames between
+  // consecutive clips are untouched and the chain stays invisible.
+  function dwell(x, L) {
+    if (!L) return x;
+    L = clamp01(L);
+    var c = x - 0.5;
+    return (1 - L) * x + L * (4 * c * c * c + 0.5);
+  }
+
+const $=s=>document.querySelector(s),stage=$('#stage'),title=$('h1'),planes=[...document.querySelectorAll('.plane')],motion=matchMedia('(prefers-reduced-motion: reduce)'),sheet=$('#sheet');
+let ready=false,mode='original',replaying=0,frame=0,W,H,narrow,travel,tx,ty;
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+function layout(){
+ W=stage.clientWidth;H=stage.clientHeight;narrow=W<=H;travel=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+ const crop=W/H/(16/9);stage.style.setProperty('--ox',crop<1?Math.min(82,74+10*crop)+'%':'74%');stage.style.setProperty('--oy',crop>1?'56%':'50%');
+ tx=W*(narrow?.058:.049);ty=H*(narrow?.138:H<481?.225:.137);
+ paint();
+}
+function view(next){if(stage.dataset.view===next)return;stage.dataset.view=next;for(const v of ['original','layers'])$('#'+v).setAttribute('aria-pressed',String(next===v))}
+function paint(){frame=0;const still=motion.matches||!ready, progress=still?0:clamp01(scrollY/travel),p=dwell(progress,.10),q=smooth(p),onTop=progress===0;
+ view(!onTop&&ready?'layers':mode);
+ // One shared cover crop. The three near planes expand about the ledge, opening the valley.
+ const scale=[.012,.062,.116,.235],dx=narrow?[0,.006,.018,.062]:[0,.008,.027,.073],dy=[0,.014,.016,.004];
+ planes.forEach((el,i)=>{el.style.transform=onTop?'none':`translate3d(${-W*dx[i]*q}px,${H*dy[i]*q}px,0) scale(${1+scale[i]*q})`});
+ const t=still?1:smooth((p-.045)/.68);
+ title.style.transform=`translate3d(${lerp(W*(narrow?.19:.36),tx,t)}px,${lerp(H*(narrow?.48:.38),ty,t)}px,0)`;
+ title.style.opacity=still?1:smooth((p-.035)/.26);title.style.zIndex=still?4:'auto';
+ $('#caption').style.opacity=still?0:smooth((progress-.73)/.21);$('.track i').style.transform=`scaleX(${progress})`;
+ $('#hint').textContent=still?'First light':progress>.97?'Top of the trail':progress>.35?'Into the light':'Scroll the ridge';
+}
+function update(){if(!frame)frame=requestAnimationFrame(paint)}
+function stop(){if(!replaying)return;cancelAnimationFrame(replaying);replaying=0;$('#replay').lastChild.textContent='Replay'}
+function reset(to){stop();mode=to;window.scrollTo(0,0);paint();$('#message').textContent=to==='original'?'Original photograph':'Four layers, aligned at the start'}
+$('#original').onclick=()=>reset('original');$('#layers').onclick=()=>reset('layers');
+$('#replay').onclick=()=>{if(replaying){stop();return}reset('original');if(motion.matches||!ready)return;
+ const start=performance.now();$('#replay').lastChild.textContent='Pause';
+ function tick(now){const t=clamp01((now-start-450)/6800);window.scrollTo(0,Math.round(travel*smooth(t)));paint();if(t<1)replaying=requestAnimationFrame(tick);else stop()}
+ replaying=requestAnimationFrame(tick)};
+$('#inspect').onclick=()=>{stop();sheet.showModal();sheet.scrollTop=0};$('#close').onclick=()=>sheet.close();sheet.onclick=e=>{if(e.target===sheet&&e.clientX<sheet.getBoundingClientRect().left)sheet.close()};
+for(const event of ['wheel','touchstart'])addEventListener(event,stop,{passive:true});addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End','Escape',' '].includes(e.key)&&!(e.key===' '&&e.target===$('#replay')))stop()});
+addEventListener('scroll',update,{passive:true});addEventListener('resize',layout);motion.addEventListener('change',()=>{reset('original');layout()});
+$('#replay').disabled=$('#layers').disabled=$('#inspect').disabled=true;layout();
+Promise.all([...planes,$('#poster')].map(im=>im.decode())).then(()=>{ready=true;$('#replay').disabled=$('#layers').disabled=$('#inspect').disabled=false;layout()}).catch(()=>{$('#hint').textContent='Check the local assets folder'});
+</script></body></html>

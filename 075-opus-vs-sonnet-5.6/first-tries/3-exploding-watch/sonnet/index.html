@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>North / 06 · Mechanical field watch</title>
+<!--
+Untested behavior: this file has not been opened or rendered in any browser. Untested items include:
+double-click launch in offline Chrome, loading of the adjacent dial.png, 3D layer ordering and separation,
+slider dragging by mouse, touch and keyboard, the return to the assembled state at zero,
+hand motion, reduced-motion handling, and layout at 390 px and desktop widths.
+The case size, movement and other specifications are illustrative concept copy, not verified product data.
+-->
+<style>
+  :root { --ink:#eee9df; --mute:#9b9d9f; --amber:#ffb749; --bg:#090d14; --line:rgba(238,233,223,.14); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--ink); font:16px/1.65 -apple-system, "Helvetica Neue", Arial, sans-serif; overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+  .wrap { width:min(1160px, 100% - 40px); margin:0 auto; }
+  header { display:flex; justify-content:space-between; padding:26px 0; border-bottom:1px solid var(--line); font-size:11px; letter-spacing:.32em; text-transform:uppercase; }
+  header span:last-child { color:var(--mute); }
+
+  .hero-bg { background:radial-gradient(ellipse 60% 55% at 65% 40%, #25334a 0%, #111826 45%, var(--bg) 100%); }
+  .hero { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); align-items:center; gap:40px; padding:32px 0 64px; }
+  .eyebrow { color:var(--amber); font-size:11px; letter-spacing:.34em; text-transform:uppercase; }
+  h1, h2 { font-family:"Iowan Old Style", Palatino, Georgia, serif; font-weight:400; letter-spacing:-.02em; }
+  h1 { font-size:clamp(46px, 6.4vw, 84px); line-height:1.02; margin:22px 0 28px; }
+  h2 { font-size:clamp(30px, 4vw, 46px); line-height:1.15; }
+  .lede { color:var(--mute); max-width:34ch; font-size:17px; }
+
+  #stage { position:relative; width:100%; height:calc(100vh - 190px); min-height:470px; max-height:760px; perspective:1800px; }
+  #rig { position:absolute; left:50%; top:50%; width:400px; height:660px; margin:-330px 0 0 -200px; transform-style:preserve-3d; }
+  #stack { position:absolute; inset:0; transform-style:preserve-3d; }
+  .layer { position:absolute; inset:0; pointer-events:none; backface-visibility:hidden; }
+  .layer svg { display:block; width:100%; height:100%; overflow:visible; }
+  #dial img { position:absolute; left:60px; top:190px; width:280px; height:280px; border-radius:50%; display:block; box-shadow:0 0 0 1px #05080d, 0 3px 14px rgba(0,0,0,.45); }
+  #hands svg { filter:drop-shadow(2px 4px 3px rgba(0,0,0,.55)); }
+  #glass i { position:absolute; left:55px; top:185px; width:290px; height:290px; border-radius:50%;
+    border:1px solid rgba(215,232,255,.28);
+    background:
+      linear-gradient(132deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.045) 28%, transparent 29%, transparent 72%, rgba(150,190,255,.07) 100%);
+    box-shadow:inset 0 0 18px rgba(180,210,255,.16), inset 0 2px 2px rgba(255,255,255,.2); }
+
+  .control { max-width:420px; margin:0 auto; }
+  .control label { display:flex; justify-content:space-between; font-size:11px; letter-spacing:.26em; text-transform:uppercase; }
+  output { color:var(--amber); font-variant-numeric:tabular-nums; }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:44px; background:transparent; cursor:grab; }
+  input[type=range]:active { cursor:grabbing; }
+  input[type=range]::-webkit-slider-runnable-track { height:2px; background:linear-gradient(90deg, var(--amber) var(--p,0%), var(--line) var(--p,0%)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:26px; height:26px; margin-top:-12px; border-radius:50%; background:var(--bg); border:2px solid var(--amber); box-shadow:inset 0 0 0 6px var(--bg), inset 0 0 0 12px var(--amber); }
+  input[type=range]:focus-visible { outline:1px solid var(--amber); outline-offset:2px; }
+  .legend { display:flex; justify-content:space-between; list-style:none; color:var(--mute); font-size:12px; }
+
+  .story { display:grid; grid-template-columns:1fr 1fr; gap:64px; padding:140px 0; border-bottom:1px solid var(--line); }
+  .story p { color:var(--mute); max-width:44ch; align-self:end; }
+  .parts { display:grid; grid-template-columns:repeat(4,1fr); gap:32px; padding:100px 0; }
+  .parts article { border-top:1px solid var(--line); padding-top:20px; }
+  .parts b { display:block; font:400 24px "Iowan Old Style", Palatino, Georgia, serif; margin-bottom:8px; }
+  .parts p { color:var(--mute); font-size:14px; }
+  .specs { padding:40px 0 120px; }
+  dl { margin-top:44px; }
+  dl div { display:flex; justify-content:space-between; gap:20px; padding:18px 0; border-bottom:1px solid var(--line); }
+  dt { color:var(--mute); }
+  dd { text-align:right; }
+  footer { padding:30px 0 50px; color:var(--mute); font-size:12px; }
+
+  @media (max-width:800px) {
+    .hero { grid-template-columns:minmax(0,1fr); gap:16px; padding:44px 0 56px; }
+    #stage { height:580px; min-height:0; max-height:calc(100vh - 140px); }
+    .hero-bg { background:radial-gradient(ellipse 100% 40% at 50% 55%, #25334a, var(--bg)); }
+    .story { grid-template-columns:1fr; gap:28px; padding:90px 0; }
+    .parts { grid-template-columns:1fr 1fr; gap:36px 24px; padding:70px 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero-bg">
+  <header class="wrap"><span>North / 06</span><span>Field series</span></header>
+  <main class="wrap hero">
+    <div>
+      <div class="eyebrow">Mechanical field watch</div>
+      <h1>Find your<br>own north.</h1>
+      <p class="lede">A quiet navy dial, a single amber marker at noon, and nothing you don't need out where the path ends.</p>
+    </div>
+
+    <div>
+      <div id="stage" role="img" aria-label="North 06 field watch with navy dial, amber noon triangle, leather strap and crown">
+        <div id="rig">
+          <div id="stack">
+
+            <div class="layer" id="case">
+              <svg viewBox="0 0 400 660" aria-hidden="true">
+                <defs>
+                  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#f1f0ea"/><stop offset=".25" stop-color="#8e9397"/>
+                    <stop offset=".5" stop-color="#d2d2ce"/><stop offset=".75" stop-color="#565d65"/>
+                    <stop offset="1" stop-color="#b9bbba"/>
+                  </linearGradient>
+                  <linearGradient id="leather" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#3b2417"/><stop offset=".3" stop-color="#855334"/>
+                    <stop offset=".65" stop-color="#74462c"/><stop offset="1" stop-color="#35200f"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- straps -->
+                <path d="M125 200 L131 30 Q132 8 154 7 L246 7 Q268 8 269 30 L275 200 Z" fill="url(#leather)"/>
+                <path d="M125 460 L137 622 Q142 642 170 653 Q200 662 230 653 Q258 642 263 622 L275 460 Z" fill="url(#leather)"/>
+                <g fill="none" stroke="#dfbd91" stroke-width="1.4" stroke-dasharray="6 5" opacity=".75">
+                  <path d="M136 180 L141 24 Q142 18 150 18 L250 18 Q258 18 259 24 L264 180"/>
+                  <path d="M136 480 L147 620 Q153 635 176 643 Q200 650 224 643 Q247 635 253 620 L264 480"/>
+                </g>
+                <!-- buckle keeper and holes -->
+                <rect x="126" y="60" width="148" height="20" rx="5" fill="#4c2e1c" stroke="#94603e"/>
+                <g fill="#160d08"><ellipse cx="200" cy="540" rx="4" ry="6"/><ellipse cx="200" cy="566" rx="4" ry="6"/><ellipse cx="200" cy="592" rx="4" ry="6"/><ellipse cx="200" cy="618" rx="4" ry="6"/></g>
+
+                <!-- lugs -->
+                <g fill="url(#steel)" stroke="#4c535b">
+                  <path d="M88 225 L104 150 Q108 138 122 145 L134 185 Z"/>
+                  <path d="M312 225 L296 150 Q292 138 278 145 L266 185 Z"/>
+                  <path d="M88 435 L104 510 Q108 522 122 515 L134 475 Z"/>
+                  <path d="M312 435 L296 510 Q292 522 278 515 L266 475 Z"/>
+                </g>
+
+                <!-- crown -->
+                <rect x="362" y="317" width="16" height="26" fill="#777e85"/>
+                <rect x="373" y="306" width="24" height="48" rx="6" fill="url(#steel)" stroke="#454b52"/>
+                <path d="M377 313H395M377 319H395M377 325H395M377 331H395M377 337H395M377 343H395M377 348H395" stroke="#4d545b" stroke-width="2"/>
+
+                <!-- case and bezel -->
+                <circle cx="200" cy="330" r="167" fill="url(#steel)" stroke="#3d444c" stroke-width="2"/>
+                <circle cx="200" cy="330" r="156" fill="none" stroke="#e8e8e2" stroke-width="2" opacity=".7"/>
+                <circle cx="200" cy="330" r="149" fill="url(#steel)" stroke="#2f353d" stroke-width="2" transform="rotate(180 200 330)"/>
+                <circle cx="200" cy="330" r="142" fill="#080c13"/>
+              </svg>
+            </div>
+
+            <div class="layer" id="dial"><img src="dial.png" alt="" draggable="false"></div>
+
+            <div class="layer" id="hands">
+              <svg viewBox="0 0 400 660" aria-hidden="true">
+                <g id="hour">
+                  <path d="M195 345 L193 278 L200 256 L207 278 L205 345 Z" fill="#e9e7df"/>
+                  <path d="M198 310 L197.5 279 L200 270 L202.5 279 L202 310 Z" fill="#ffd796"/>
+                </g>
+                <g id="minute">
+                  <path d="M196 350 L195.5 232 L200 215 L204.5 232 L204 350 Z" fill="#f7f5ee"/>
+                  <path d="M198.5 310 L198.5 236 L201.5 236 L201.5 310 Z" fill="#ffd796"/>
+                </g>
+                <g id="second">
+                  <path d="M200 362 L200 209" stroke="#ffb749" stroke-width="1.8"/>
+                  <circle cx="200" cy="358" r="5" fill="#ffb749"/>
+                </g>
+                <circle cx="200" cy="330" r="8" fill="#d8d8d2"/>
+                <circle cx="200" cy="330" r="3" fill="#ffb749"/>
+              </svg>
+            </div>
+
+            <div class="layer" id="glass"><i></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control">
+        <label for="explode"><span>Exploded view</span><output id="amount" for="explode">0%</output></label>
+        <input id="explode" type="range" min="0" max="1000" step="1" value="0" autocomplete="off">
+        <ul class="legend" aria-label="Layers, front to back"><li>Glass</li><li>Hands</li><li>Dial</li><li>Case</li></ul>
+      </div>
+    </div>
+  </main>
+</div>
+
+<section class="wrap story">
+  <h2>Made to be read at a glance, and worn for years.</h2>
+  <p>North / 06 is a study in restraint. High-contrast markers circle a deep navy face. Two peaks sit low on the dial. The amber triangle holds noon, so your eye always knows where to begin.</p>
+</section>
+
+<section class="wrap parts">
+  <article><b>Glass</b><p>A clear crystal that shelters the face and catches the low light.</p></article>
+  <article><b>Hands</b><p>Broad hour, long minute and a fine amber sweep.</p></article>
+  <article><b>Dial</b><p>Navy, white and amber. Calm in daylight and easy to scan.</p></article>
+  <article><b>Case</b><p>Brushed-look steel, a ridged crown and a stitched leather strap.</p></article>
+</section>
+
+<section class="wrap specs">
+  <h2>The particulars</h2>
+  <dl>
+    <div><dt>Movement</dt><dd>Hand-wound mechanical</dd></div>
+    <div><dt>Case</dt><dd>38 mm stainless steel</dd></div>
+    <div><dt>Crystal</dt><dd>Sapphire</dd></div>
+    <div><dt>Strap</dt><dd>Stitched leather</dd></div>
+  </dl>
+</section>
+
+<footer class="wrap">North / 06 is a concept piece. Specifications are illustrative.</footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage'), rig = $('rig'), stack = $('stack'), slider = $('explode'), amount = $('amount');
+  var layers = [$('case'), $('dial'), $('hands'), $('glass')];
+  var fit = 1;
+
+  function render() {
+    var t = slider.value / 1000;
+    rig.style.transform = 'scale(' + (fit * (1 - 0.14 * t)) + ')';
+    stack.style.transform = 'rotateX(' + (58 * t) + 'deg)';
+    layers.forEach(function (layer, i) {
+      /* i is the resting 1px stacking order; the t term opens the gaps */
+      layer.style.transform = 'translateZ(' + (i + (i - 1.5) * 125 * t) + 'px)';
+    });
+    amount.textContent = Math.round(t * 100) + '%';
+    slider.style.setProperty('--p', (t * 100) + '%');
+  }
+
+  function resize() {
+    fit = Math.min(1.08, stage.clientWidth / 410, stage.clientHeight / 690);
+    render();
+  }
+
+  slider.addEventListener('input', render);
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* Display time starts at 10:09:36 and advances in six beats per second */
+  var hour = $('hour'), minute = $('minute'), second = $('second');
+  var base = 10 * 3600 + 9 * 60 + 36, start = Date.now();
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function turn(el, deg) { el.setAttribute('transform', 'rotate(' + deg + ' 200 330)'); }
+  function tick() {
+    var s = base + (still ? 0 : Math.floor((Date.now() - start) / 1000 * 6) / 6);
+    turn(hour, (s / 120) % 360);
+    turn(minute, (s / 10) % 360);
+    turn(second, (s * 6) % 360);
+    if (!still) requestAnimationFrame(tick);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
